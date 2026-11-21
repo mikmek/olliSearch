@@ -1,0 +1,13 @@
+{
+  "id": "6f74d4dc-69a5-4dba-876b-e7612769a801",
+  "tenant": "e288d0f8-ad0a-4f5e-bfe5-171e44402801",
+  "project": "60b48e1c-0614-4bc6-9817-ff5c008ed801",
+  "kind": "1b889620-28ac-4020-86c5-94e8bbf49801",
+  "schema": "https://bizgrid.de/ollischema/demo/building/room-v1.json",
+  "context": "search-prototype",
+  "data": {
+    "Name": "Brandschutztür",
+    "Description": "Feuerbeständige Tür im Erdgeschoss"
+  },
+  "origin": "4824bc8f-1492-4ea1-9316-3b701fe5b801"
+}

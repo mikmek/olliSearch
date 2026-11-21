@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<schema name="olli-search-v1" version="1.6">
+  <uniqueKey>id</uniqueKey>
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="boolean" class="solr.BoolField"/>
+  <fieldType name="long" class="solr.LongPointField" docValues="true"/>
+  <fieldType name="text_de" class="solr.TextField" positionIncrementGap="100">
+    <analyzer><tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/><filter class="solr.GermanNormalizationFilterFactory"/>
+      <filter class="solr.GermanLightStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <fieldType name="text_neutral" class="solr.TextField" positionIncrementGap="100">
+    <analyzer><tokenizer class="solr.StandardTokenizerFactory"/><filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.ASCIIFoldingFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <field name="id" type="string" indexed="true" stored="true" docValues="true" required="true"/>
+  <field name="tenant" type="string" indexed="true" stored="true" required="true"/>
+  <field name="project" type="string" indexed="true" stored="true" required="true"/>
+  <field name="source_revision" type="long" indexed="true" stored="true" required="true"/>
+  <field name="deleted" type="boolean" indexed="true" stored="true" required="true"/>
+  <field name="partial" type="boolean" indexed="true" stored="true"/>
+  <field name="extraction_status" type="string" indexed="false" stored="true"/>
+  <field name="configuration" type="string" indexed="false" stored="true"/>
+  <field name="locations_json" type="string" indexed="false" stored="true"/>
+  <field name="_version_" type="long" indexed="false" stored="false"/>
+  <dynamicField name="*_de" type="text_de" indexed="true" stored="true" storeOffsetsWithPositions="true"/>
+  <dynamicField name="*_neutral" type="text_neutral" indexed="true" stored="true" storeOffsetsWithPositions="true"/>
+  <similarity class="solr.BM25SimilarityFactory"/>
+</schema>

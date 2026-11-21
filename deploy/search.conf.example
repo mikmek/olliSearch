@@ -1,0 +1,18 @@
+include classpath("application.conf")
+ollisearch {
+  host = "0.0.0.0"
+  solr-url = "http://solr:8983/solr/ollisearch-v1"
+  # Set reachable existing infrastructure addresses. No new Kafka/Cassandra cluster is created.
+  kafka-servers = "192.168.10.30:9092"
+  schema-url = "http://192.168.10.30:8110"
+  media-url = "http://192.168.10.30:8084"
+  extraction-cache = "/data/extractions"
+  # Generate independent secrets, do not use these placeholders.
+  cursor-secret = "REPLACE_WITH_RANDOM_SECRET_AT_LEAST_32_BYTES"
+  clients = [{
+    token = "REPLACE_WITH_RANDOM_CLIENT_TOKEN_AT_LEAST_32_BYTES"
+    tenant = "00000000-0000-0000-0000-000000000001"
+    projects = []
+  }]
+  profiles = []
+}

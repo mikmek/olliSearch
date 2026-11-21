@@ -1,0 +1,61 @@
+{
+  "name": "olli-search",
+  "services": {
+    "solr": {
+      "image": "solr:9.9.0",
+      "restart": "unless-stopped",
+      "environment": {
+        "SOLR_HEAP": "768m",
+        "SOLR_OPTS": "-Dsolr.max.booleanClauses=16384"
+      },
+      "command": [
+        "solr-precreate",
+        "ollisearch-v1",
+        "/opt/olli-config"
+      ],
+      "volumes": [
+        "solr-data:/var/solr",
+        "../solr:/opt/olli-config:ro"
+      ],
+      "ports": [
+        "127.0.0.1:8983:8983"
+      ],
+      "mem_limit": "1536m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "http://localhost:8983/solr/ollisearch-v1/admin/ping"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12
+      }
+    },
+    "search": {
+      "image": "olli-search:${OLLI_SEARCH_RELEASE:-0.1.0-SNAPSHOT}",
+      "restart": "unless-stopped",
+      "depends_on": {
+        "solr": {
+          "condition": "service_healthy"
+        }
+      },
+      "environment": {
+        "JAVA_OPTS": "-Dconfig.file=/config/search.conf"
+      },
+      "volumes": [
+        "${OLLI_SEARCH_CONFIG:-./search.conf}:/config/search.conf:ro",
+        "extraction-cache:/data/extractions"
+      ],
+      "ports": [
+        "${OLLI_BIND_ADDRESS:-127.0.0.1}:8111:8111"
+      ],
+      "mem_limit": "1536m"
+    }
+  },
+  "volumes": {
+    "solr-data": {},
+    "extraction-cache": {}
+  }
+}

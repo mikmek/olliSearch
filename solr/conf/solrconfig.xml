@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<config>
+  <luceneMatchVersion>9.12</luceneMatchVersion>
+  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+  <schemaFactory class="ClassicIndexSchemaFactory"/>
+  <indexConfig><lockType>native</lockType></indexConfig>
+  <updateHandler class="solr.DirectUpdateHandler2">
+    <updateLog><str name="dir">${solr.ulog.dir:}</str></updateLog>
+    <autoCommit><maxTime>15000</maxTime><openSearcher>false</openSearcher></autoCommit>
+    <autoSoftCommit><maxTime>1000</maxTime></autoSoftCommit>
+  </updateHandler>
+  <query><maxBooleanClauses>16384</maxBooleanClauses><filterCache class="solr.CaffeineCache" size="256" initialSize="32" autowarmCount="0"/></query>
+  <requestDispatcher><requestParsers enableRemoteStreaming="false" multipartUploadLimitInKB="1024"/></requestDispatcher>
+  <requestHandler name="/select" class="solr.SearchHandler">
+    <lst name="defaults"><str name="wt">json</str><int name="timeAllowed">5000</int></lst>
+  </requestHandler>
+  <requestHandler name="/get" class="solr.RealTimeGetHandler"><lst name="defaults"><str name="omitHeader">true</str></lst></requestHandler>
+  <requestHandler name="/update" class="solr.UpdateRequestHandler"/>
+  <requestHandler name="/admin/ping" class="solr.PingRequestHandler"><lst name="invariants"><str name="q">*:*</str><str name="qt">/select</str></lst></requestHandler>
+  <updateRequestProcessorChain name="source-revision" default="true">
+    <processor class="solr.DocBasedVersionConstraintsProcessorFactory">
+      <str name="versionField">source_revision</str><bool name="ignoreOldUpdates">true</bool>
+    </processor>
+    <processor class="solr.DistributedUpdateProcessorFactory"/>
+    <processor class="solr.RunUpdateProcessorFactory"/>
+  </updateRequestProcessorChain>
+</config>

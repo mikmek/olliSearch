@@ -1,0 +1,35 @@
+{
+  "schemaInfo": {
+    "application": "demo",
+    "domain": "building",
+    "class": "roomsearch",
+    "version": 1,
+    "metaType": "search",
+    "target": "https://bizgrid.de/ollischema/demo/building/room-v1.json"
+  },
+  "document": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "x-olli-search": {
+      "contractVersion": 1,
+      "defaultPolicy": "exclude",
+      "rules": [
+        {
+          "id": "name",
+          "selector": "$.Name",
+          "index": true,
+          "weight": 5,
+          "analyzer": "text-de",
+          "snippet": true
+        },
+        {
+          "id": "description",
+          "selector": "$.Description",
+          "index": true,
+          "weight": 1,
+          "analyzer": "text-de",
+          "snippet": true
+        }
+      ]
+    }
+  }
+}
