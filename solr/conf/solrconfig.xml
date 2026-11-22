@@ -5,7 +5,7 @@
   <schemaFactory class="ClassicIndexSchemaFactory"/>
   <indexConfig><lockType>native</lockType></indexConfig>
   <updateHandler class="solr.DirectUpdateHandler2">
-    <updateLog><str name="dir">${solr.ulog.dir:}</str></updateLog>
+    <updateLog><str name="dir">${solr.ulog.dir:}</str><str name="syncLevel">FSYNC</str></updateLog>
     <autoCommit><maxTime>15000</maxTime><openSearcher>false</openSearcher></autoCommit>
     <autoSoftCommit><maxTime>1000</maxTime></autoSoftCommit>
   </updateHandler>

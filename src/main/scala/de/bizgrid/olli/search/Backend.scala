@@ -32,7 +32,9 @@ trait Index {
   def ready: Boolean
 }
 final class Solr(baseUrl: String, web: Web) extends Index {
+  def verifyDurability(): Unit = Solr.requireDurableLog(web.bytes(s"$baseUrl/admin/file?file=solrconfig.xml&contentType=text/xml"))
   def ensureConfiguration(fingerprint: String): Boolean = {
+    verifyDurability()
     val id = "_olli_search_configuration"
     def current: Option[ujson.Value] = web.json(s"$baseUrl/get?id=$id").obj.get("doc").filter(_ != ujson.Null)
     val fresh = current.isEmpty
@@ -47,8 +49,9 @@ final class Solr(baseUrl: String, web: Web) extends Index {
   }
   def put(document: ujson.Obj): Unit = {
     // The configured DocBasedVersionConstraintsProcessor does comparison + optimistic concurrency.
-    // Never put the external revision in Solr's internal _version_. Hard commit before Kafka ACK.
-    web.json(s"$baseUrl/update?update.chain=source-revision&commit=true&waitSearcher=true", Some(ujson.Arr(document)))
+    // FSYNC transaction log before ACK; the configset commits segments and opens searchers periodically.
+    // A hard commit per document serializes backfills on index-wide fsync/segment work.
+    web.json(s"$baseUrl/update?update.chain=source-revision", Some(ujson.Arr(document)))
     ()
   }
   def query(parameters: Vector[(String, String)]): ujson.Value = {
@@ -59,6 +62,19 @@ final class Solr(baseUrl: String, web: Web) extends Index {
     web.json(s"$baseUrl/select", Some(ujson.Obj("params" -> params)))
   }
   def ready: Boolean = scala.util.Try(web.json(s"$baseUrl/admin/ping")).isSuccess
+}
+
+object Solr {
+  private[search] def requireDurableLog(config: Array[Byte]): Unit = {
+    val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+    factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD, "")
+    factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
+    val document = factory.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(config))
+    val xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath()
+    val level = xpath.evaluate("/config/updateHandler/updateLog/str[@name='syncLevel']", document).trim
+    require(level == "FSYNC", "Solr transaction log must use syncLevel=FSYNC before updates can be acknowledged")
+  }
 }
 
 object Web {

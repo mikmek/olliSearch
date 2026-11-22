@@ -123,6 +123,22 @@ Die interne Solr-Versionszahl ist `2 * sourceRevision + phase` (`0`: Properties/
 
 Die lokale Auftragsablage ist für genau einen olliSearch-Prozess ausgelegt und exklusiv gesperrt. Bei Verlust dieser Ablage und des Indexes erfolgt ein Rebuild aus dem Journal. Horizontale Skalierung benötigt einen gemeinsam transaktional nutzbaren Auftragsstore oder eine entsprechende Kafka-Auftragstopologie.
 
+Vor der Kafka-Bestätigung werden der lokale Auftrag und das Solr-Transaktionslog
+dauerhaft geschrieben. Das Configset verlangt dafür ausdrücklich `syncLevel=FSYNC`;
+der Service prüft dies beim Start am tatsächlich geladenen `solrconfig.xml` und
+verweigert den Start bei fehlender oder schwächerer Einstellung. Ein Hard Commit
+alle 15 Sekunden schreibt die Indexsegmente; ein Soft Commit jede Sekunde macht
+Änderungen suchbar. Es gibt keinen indexweiten Hard Commit je Entity mehr.
+Die Sichtbarkeit folgt daher mit kurzer Verzögerung auf die Annahme einer Änderung.
+Der Versionsvergleich nutzt weiterhin Solrs Real-Time-Zustand und schützt auch
+zwischen den Commits vor verspäteten oder doppelten Aktualisierungen.
+Die Wiederherstellung noch nicht hart committeter Updates erfolgt aus dem
+[Solr-Transaktionslog](https://solr.apache.org/guide/solr/9_5/configuration-guide/commits-transaction-logs.html).
+Bei bestehenden Cores reicht der Austausch des gemounteten Configsets allein nicht:
+auch die beim Anlegen kopierte Core-Konfiguration muss kontrolliert aktualisiert
+und Solr neu gestartet werden. Schema, Generation und Consumer-Offsets bleiben
+bei dieser reinen Commit-Konfigurationsänderung erhalten.
+
 ## Release und olli-server
 
 ```powershell
